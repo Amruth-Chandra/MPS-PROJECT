@@ -4,7 +4,7 @@ import sklearn
 import streamlit  # Used only for version checking during setup verification
 import joblib
 
-print("✅ Setup Successful!")
+print("[OK] Setup Successful!")
 
 
 print("NumPy version:", np.__version__)

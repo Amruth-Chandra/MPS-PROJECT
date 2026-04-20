@@ -18,7 +18,7 @@ os.makedirs(os.path.dirname(OUTPUT_FILE), exist_ok=True)
 # -------------------------------
 df = pd.read_csv(INPUT_FILE)
 
-print("✅ Loaded dataset successfully!")
+print("[OK] Loaded dataset successfully!")
 print("Shape:", df.shape)
 print(df.head())
 
@@ -38,24 +38,24 @@ df = df.sort_values("timestamp").reset_index(drop=True)
 # Rolling window size (in minutes)
 WINDOW = 5
 
-# ✅ Moving averages
+# Moving averages
 df["cpu_ma"] = df["cpu_usage"].rolling(window=WINDOW).mean()
 df["memory_ma"] = df["memory_usage"].rolling(window=WINDOW).mean()
 df["response_ma"] = df["response_time"].rolling(window=WINDOW).mean()
 df["error_ma"] = df["error_count"].rolling(window=WINDOW).mean()
 
-# ✅ Rolling standard deviation
+# Rolling standard deviation
 df["cpu_std"] = df["cpu_usage"].rolling(window=WINDOW).std()
 df["memory_std"] = df["memory_usage"].rolling(window=WINDOW).std()
 df["response_std"] = df["response_time"].rolling(window=WINDOW).std()
 
-# ✅ Rate of change (difference)
+# Rate of change (difference)
 df["cpu_change"] = df["cpu_usage"].diff()
 df["memory_change"] = df["memory_usage"].diff()
 df["response_change"] = df["response_time"].diff()
 df["error_change"] = df["error_count"].diff()
 
-# ✅ Lag features (previous values)
+# Lag features (previous values)
 df["cpu_lag1"] = df["cpu_usage"].shift(1)
 df["cpu_lag2"] = df["cpu_usage"].shift(2)
 
@@ -79,10 +79,10 @@ df = df.dropna().reset_index(drop=True)
 # -------------------------------
 df.to_csv(OUTPUT_FILE, index=False)
 
-print("\n✅ Feature Engineering Completed!")
-print("✅ Processed dataset saved at:")
+print("\n[OK] Feature Engineering Completed!")
+print("[OK] Processed dataset saved at:")
 print(OUTPUT_FILE)
 print("Final shape:", df.shape)
 
-print("\n📌 Preview of processed dataset:")
+print("\n[INFO] Preview of processed dataset:")
 print(df.head(10))

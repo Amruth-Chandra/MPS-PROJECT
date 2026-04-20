@@ -61,9 +61,9 @@ def test_connection():
         print("[OK] All tests passed!")
         print("=" * 50)
         print("\n[INFO] Next steps:")
-        print("   1. Run: streamlit run dashboard/app.py")
-        print("   2. Login as admin")
-        print("   3. Import CSV data via Admin dashboard")
+        print("   1. Run: python backend/app.py")
+        print("   2. Open: http://localhost:5000/admin")
+        print("   3. Login as admin and import CSV data via the Admin dashboard")
         
         return True
         

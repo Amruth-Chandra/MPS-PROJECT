@@ -119,11 +119,11 @@ df = df.sample(frac=1, random_state=42).reset_index(drop=True)
 # -------------------------------
 df.to_csv(OUTPUT_FILE, index=False)
 
-print("✅ Fake cloud metrics dataset generated successfully!")
-print(f"📁 Saved to: {OUTPUT_FILE}")
+print("[OK] Fake cloud metrics dataset generated successfully!")
+print(f"[INFO] Saved to: {OUTPUT_FILE}")
 
-print("\n📌 Dataset Preview:")
+print("\n[INFO] Dataset Preview:")
 print(df.head(10))
 
-print("\n📌 Root Cause Distribution:")
+print("\n[INFO] Root Cause Distribution:")
 print(df["root_cause"].value_counts())

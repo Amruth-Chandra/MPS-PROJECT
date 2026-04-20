@@ -37,7 +37,7 @@ def generate_metric():
     }
 
 def stream_data():
-    print(f"🚀 Starting Data Stream to {API_URL}...")
+    print(f"[START] Starting data stream to {API_URL}...")
     print("Press Ctrl+C to stop.")
     
     while True:
@@ -46,12 +46,12 @@ def stream_data():
             response = requests.post(API_URL, json=data)
             
             if response.status_code == 200:
-                print(f"✅ Sent: CPU={data['cpu_usage']}% | Resp={data['response_time']}ms | Total={response.json().get('total_records')}")
+                print(f"[OK] Sent: CPU={data['cpu_usage']}% | Resp={data['response_time']}ms | Total={response.json().get('total_records')}")
             else:
-                print(f"❌ Error: {response.text}")
+                print(f"[ERROR] Error: {response.text}")
                 
         except Exception as e:
-            print(f"❌ Connection Failed: {e}")
+            print(f"[ERROR] Connection failed: {e}")
             print("Make sure backend/app.py is running!")
             
         time.sleep(2) # Send every 2 seconds

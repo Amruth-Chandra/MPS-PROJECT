@@ -15,7 +15,7 @@ class EmailAlertService:
         self.enabled = bool(self.api_key)
         
         if not self.enabled:
-            print("⚠️ SendGrid API key not configured. Email alerts disabled.")
+            print("[WARN] SendGrid API key not configured. Email alerts disabled.")
     
     def send_alert(self, alert_type, metric_name, current_value, threshold, severity="CRITICAL"):
         """
@@ -29,7 +29,7 @@ class EmailAlertService:
             severity: CRITICAL, WARNING, or INFO
         """
         if not self.enabled:
-            print("❌ Email service not enabled")
+            print("[ERROR] Email service not enabled")
             return False
         
         try:
@@ -42,7 +42,7 @@ class EmailAlertService:
             message = Mail(
                 from_email=Email(self.from_email, 'AIOps Monitor'),
                 to_emails=[To(email.strip()) for email in self.recipient_emails if email.strip()],
-                subject=f"🚨 AIOps Alert: {alert_type}",
+                subject=f"AIOps Alert: {alert_type}",
                 html_content=Content("text/html", html_content)
             )
             
@@ -51,14 +51,14 @@ class EmailAlertService:
             response = sg.send(message)
             
             if response.status_code in [200, 202]:
-                print(f"✅ Alert email sent successfully to {len(self.recipient_emails)} recipients")
+                print(f"[OK] Alert email sent successfully to {len(self.recipient_emails)} recipients")
                 return True
             else:
-                print(f"⚠️ Email send returned status: {response.status_code}")
+                print(f"[WARN] Email send returned status: {response.status_code}")
                 return False
                 
         except Exception as e:
-            print(f"❌ Error sending email: {str(e)}")
+            print(f"[ERROR] Error sending email: {str(e)}")
             return False
     
     def send_test_email(self):
@@ -101,7 +101,7 @@ class EmailAlertService:
                             <tr>
                                 <td style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 30px; text-align: center;">
                                     <h1 style="margin: 0; color: #ffffff; font-size: 28px; font-weight: bold;">
-                                        ⚡ AIOps Monitor
+                                        AIOps Monitor
                                     </h1>
                                     <p style="margin: 10px 0 0 0; color: #e0e7ff; font-size: 14px;">
                                         Real-Time System Monitoring
@@ -113,7 +113,7 @@ class EmailAlertService:
                             <tr>
                                 <td style="padding: 30px; text-align: center; background-color: {color['light']};">
                                     <div style="display: inline-block; background-color: {color['bg']}; color: #ffffff; padding: 12px 24px; border-radius: 8px; font-size: 18px; font-weight: bold;">
-                                        🚨 {severity} ALERT
+                                        {severity} ALERT
                                     </div>
                                 </td>
                             </tr>
@@ -166,7 +166,7 @@ class EmailAlertService:
                             <tr>
                                 <td style="padding: 20px 30px; background-color: #f9fafb;">
                                     <h3 style="margin: 0 0 10px 0; color: #1f2937; font-size: 16px;">
-                                        💡 Recommended Actions
+                                        Recommended Actions
                                     </h3>
                                     <ul style="margin: 0; padding-left: 20px; color: #6b7280; line-height: 1.6;">
                                         <li>Check the dashboard for detailed metrics</li>
@@ -182,7 +182,7 @@ class EmailAlertService:
                                 <td style="padding: 30px; text-align: center;">
                                     <a href="http://localhost:5000/dashboard" 
                                        style="display: inline-block; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #ffffff; text-decoration: none; padding: 14px 32px; border-radius: 8px; font-weight: bold; font-size: 16px;">
-                                        📊 View Dashboard
+                                        View Dashboard
                                     </a>
                                 </td>
                             </tr>
@@ -194,7 +194,7 @@ class EmailAlertService:
                                         This is an automated alert from AIOps Monitor
                                     </p>
                                     <p style="margin: 0;">
-                                        © 2026 AIOps Monitor. All rights reserved.
+                                        (c) 2026 AIOps Monitor. All rights reserved.
                                     </p>
                                 </td>
                             </tr>

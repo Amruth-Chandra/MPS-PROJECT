@@ -7,6 +7,7 @@
     <title>AIOps Admin Portal</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
     <style>
         /* Custom Scrollbar Styles - HIGHLY VISIBLE */
         ::-webkit-scrollbar {
@@ -292,8 +293,488 @@
             overflow-x: auto;
         }
 
+        .toolbar-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.25rem;
+        }
+
+        .toolbar-group {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.55rem;
+            padding: 0.55rem 0.9rem;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            color: #cbd5e1;
+            font-size: 0.92rem;
+            line-height: 1;
+        }
+
+        .pill input[type="checkbox"] {
+            width: auto;
+            margin: 0;
+            accent-color: #3b82f6;
+        }
+
+        .interactive-input,
+        .interactive-select {
+            padding: 0.75rem 0.9rem;
+            border-radius: 10px;
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            font-family: inherit;
+            min-width: 180px;
+        }
+
+        .interactive-input {
+            width: auto;
+            flex: 1 1 220px;
+        }
+
+        .interactive-select {
+            width: auto;
+            flex: 0 0 auto;
+        }
+
+        .interactive-select option {
+            color: #0f172a;
+            background: #f8fafc;
+        }
+
+        .interactive-select option:checked {
+            color: #ffffff;
+            background: #2563eb;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 999px;
+            background: #22c55e;
+            box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.45);
+            animation: statusPulse 1.8s infinite;
+        }
+
+        .status-dot.warning {
+            background: #f59e0b;
+            box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.45);
+        }
+
+        .status-dot.error {
+            background: #ef4444;
+            box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.45);
+        }
+
+        @keyframes statusPulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.38);
+            }
+
+            70% {
+                box-shadow: 0 0 0 12px rgba(59, 130, 246, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(59, 130, 246, 0);
+            }
+        }
+
+        .compact-btn {
+            width: auto;
+            padding: 0.75rem 1rem;
+        }
+
+        .secondary-btn {
+            padding: 0.72rem 1rem;
+            border-radius: 10px;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            background: rgba(255, 255, 255, 0.04);
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+            font-family: inherit;
+            transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+        }
+
+        .secondary-btn:hover {
+            background: rgba(255, 255, 255, 0.09);
+            border-color: rgba(96, 165, 250, 0.45);
+            transform: translateY(-1px);
+        }
+
+        .secondary-btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .ops-grid,
+        .panel-grid,
+        .health-grid,
+        .quick-grid,
+        .config-grid,
+        .section-grid {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .ops-grid {
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            margin-bottom: 1.25rem;
+        }
+
+        .panel-grid {
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            margin-bottom: 1.25rem;
+        }
+
+        .quick-grid {
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            margin-bottom: 1.25rem;
+        }
+
+        .health-grid {
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        }
+
+        .config-grid {
+            grid-template-columns: minmax(0, 1.1fr) minmax(300px, 0.9fr);
+        }
+
+        .section-grid {
+            grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+        }
+
+        .ops-card,
+        .chart-card,
+        .health-card,
+        .action-tile,
+        .preview-item,
+        .range-control,
+        .activity-item {
+            border-radius: 16px;
+        }
+
+        .ops-card {
+            padding: 1.3rem;
+            position: relative;
+            overflow: hidden;
+            min-height: 170px;
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+        }
+
+        .ops-card::after {
+            content: "";
+            position: absolute;
+            inset: auto -30px -30px auto;
+            width: 120px;
+            height: 120px;
+            border-radius: 999px;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.18), transparent 70%);
+            pointer-events: none;
+        }
+
+        .ops-value {
+            font-size: 1.9rem;
+            font-weight: 800;
+            color: white;
+        }
+
+        .ops-meta,
+        .subtle-text,
+        .table-stat {
+            color: #94a3b8;
+        }
+
+        .mini-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .action-tile {
+            width: 100%;
+            padding: 1rem 1.1rem;
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            background: linear-gradient(180deg, rgba(30, 41, 59, 0.88), rgba(15, 23, 42, 0.82));
+            color: white;
+            text-align: left;
+            cursor: pointer;
+            font-family: inherit;
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .action-tile:hover {
+            transform: translateY(-2px);
+            border-color: rgba(96, 165, 250, 0.35);
+            box-shadow: 0 12px 30px rgba(2, 6, 23, 0.28);
+        }
+
+        .action-tile strong {
+            display: block;
+            margin-bottom: 0.35rem;
+            font-size: 1rem;
+        }
+
+        .action-tile span {
+            color: #94a3b8;
+            font-size: 0.92rem;
+            line-height: 1.5;
+        }
+
+        .chart-card {
+            padding: 1rem 1rem 0.75rem;
+            min-height: 360px;
+        }
+
+        .chart-shell {
+            height: 290px;
+        }
+
+        .section-head,
+        .table-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+
+        .activity-feed {
+            display: grid;
+            gap: 0.75rem;
+            max-height: 420px;
+            overflow-y: auto;
+        }
+
+        .activity-item {
+            padding: 0.9rem 1rem;
+            background: rgba(15, 23, 42, 0.52);
+            border: 1px solid rgba(148, 163, 184, 0.12);
+        }
+
+        .activity-title {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            align-items: center;
+            font-weight: 600;
+        }
+
+        .activity-meta {
+            margin-top: 0.45rem;
+            color: #94a3b8;
+            font-size: 0.86rem;
+            line-height: 1.45;
+        }
+
+        .filter-row {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .metric-stack {
+            display: grid;
+            gap: 0.85rem;
+        }
+
+        .metric-item {
+            padding: 0.9rem 1rem;
+            background: rgba(15, 23, 42, 0.45);
+            border: 1px solid rgba(148, 163, 184, 0.12);
+            border-radius: 14px;
+            min-width: 0;
+        }
+
+        .metric-label {
+            color: #94a3b8;
+            font-size: 0.86rem;
+            margin-bottom: 0.35rem;
+        }
+
+        .metric-value {
+            color: white;
+            font-weight: 700;
+            font-size: 1.05rem;
+        }
+
+        .progress-track {
+            height: 10px;
+            margin-top: 0.65rem;
+            border-radius: 999px;
+            overflow: hidden;
+            background: rgba(148, 163, 184, 0.14);
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 999px;
+        }
+
+        .range-control {
+            padding: 1rem;
+            background: rgba(15, 23, 42, 0.48);
+            border: 1px solid rgba(148, 163, 184, 0.12);
+            margin-bottom: 1rem;
+        }
+
+        .range-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .range-badge {
+            padding: 0.4rem 0.7rem;
+            border-radius: 999px;
+            background: rgba(59, 130, 246, 0.16);
+            color: #bfdbfe;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .range-row {
+            display: grid;
+            grid-template-columns: 1fr 110px;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .range-control input[type="range"] {
+            width: 100%;
+            accent-color: #3b82f6;
+        }
+
+        .config-preview-list {
+            display: grid;
+            gap: 0.75rem;
+        }
+
+        .preview-item {
+            padding: 0.95rem 1rem;
+            background: rgba(15, 23, 42, 0.45);
+            border: 1px solid rgba(148, 163, 184, 0.12);
+        }
+
+        .tone-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.28rem 0.7rem;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+        }
+
+        .tone-info {
+            background: rgba(59, 130, 246, 0.16);
+            color: #93c5fd;
+        }
+
+        .tone-success {
+            background: rgba(34, 197, 94, 0.16);
+            color: #86efac;
+        }
+
+        .tone-warning {
+            background: rgba(245, 158, 11, 0.16);
+            color: #fcd34d;
+        }
+
+        .tone-danger {
+            background: rgba(239, 68, 68, 0.16);
+            color: #fca5a5;
+        }
+
+        .empty-state {
+            color: #94a3b8;
+            text-align: center;
+            padding: 1.5rem 1rem;
+        }
+
+        .mono {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        }
+
+        .path-text {
+            display: block;
+            margin-top: 0.4rem;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+
+        .toast-container {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            z-index: 2000;
+            display: grid;
+            gap: 0.75rem;
+            width: min(360px, calc(100vw - 2rem));
+        }
+
+        .toast {
+            opacity: 0;
+            transform: translateY(-8px);
+            transition: opacity 0.22s ease, transform 0.22s ease;
+            padding: 0.95rem 1rem;
+            border-radius: 14px;
+            background: rgba(15, 23, 42, 0.96);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            border-left: 4px solid #3b82f6;
+            box-shadow: 0 18px 40px rgba(2, 6, 23, 0.35);
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .toast.success {
+            border-left-color: #22c55e;
+        }
+
+        .toast.warning {
+            border-left-color: #f59e0b;
+        }
+
+        .toast.error {
+            border-left-color: #ef4444;
+        }
+
         @media (max-width: 900px) {
             .app-container {
+                grid-template-columns: 1fr;
+            }
+
+            .config-grid,
+            .section-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .range-row {
                 grid-template-columns: 1fr;
             }
         }
@@ -307,6 +788,7 @@
         <span></span>
     </button>
     <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+    <div class="toast-container" id="toastContainer"></div>
 
     <div class="app-container">
         <!-- Sidebar -->
@@ -342,6 +824,29 @@
 
             <!-- Dashboard Tab -->
             <div id="tab-dashboard" class="tab-content active">
+                <div class="glass-card toolbar-card">
+                    <div class="toolbar-group">
+                        <div class="pill">
+                            <span class="status-dot" id="liveStatusDot"></span>
+                            Live Admin Console
+                        </div>
+                        <label class="pill" for="autoRefreshToggle">
+                            <input type="checkbox" id="autoRefreshToggle">
+                            Auto refresh
+                        </label>
+                        <select id="refreshInterval" class="interactive-select">
+                            <option value="15000">15 sec</option>
+                            <option value="30000" selected>30 sec</option>
+                            <option value="60000">1 min</option>
+                        </select>
+                        <div class="pill">Last sync <strong id="lastRefreshText">Never</strong></div>
+                    </div>
+                    <div class="toolbar-group">
+                        <button class="secondary-btn" onclick="refreshCurrentTab(true)">Refresh now</button>
+                        <button class="secondary-btn" onclick="showTab('alerts')">Open alerts</button>
+                    </div>
+                </div>
+
                 <div class="stats-grid">
                     <div class="stat-card">
                         <div class="stat-label">Total Users</div>
@@ -360,23 +865,116 @@
                         <div class="stat-value" id="stat-db">-</div>
                     </div>
                 </div>
-                <div class="glass-card">
-                    <h3>Quick Overview</h3>
-                    <p style="color:#94a3b8; margin-bottom: 0.75rem;">
-                        Welcome to the AIOps Admin Portal. This area is for system administration tasks like managing users,
-                        reviewing login activity, tuning alert thresholds, and validating backend health.
-                    </p>
-                    <div style="display:grid; gap: 0.5rem; color:#cbd5e1;">
-                        <div><b>Dashboard:</b> High-level stats (users, recent logins, uptime, DB status).</div>
-                        <div><b>User Management:</b> Add/delete users and assign roles.</div>
-                        <div><b>System Health:</b> Check MongoDB, data file status, and server metrics (CPU/RAM/uptime).</div>
-                        <div><b>Configuration:</b> Update CPU/memory/latency thresholds used by monitoring and alerts.</div>
-                        <div><b>Login History:</b> Review recent logins tracked in MongoDB.</div>
-                        <div><b>Audit Logs:</b> See admin actions (user changes, config updates, exports, test emails).</div>
-                        <div><b>Alert Settings:</b> Verify email alerting and review alert history.</div>
+
+                <div class="ops-grid">
+                    <div class="glass-card ops-card">
+                        <div class="stat-label">Alert Monitor</div>
+                        <div class="ops-value" id="dashboardMonitorState">Loading...</div>
+                        <div class="ops-meta" id="dashboardMonitorNote">Checking automation status.</div>
+                        <div class="mini-actions">
+                            <button class="secondary-btn" data-monitor-action="start" onclick="startAlertMonitor()">Start</button>
+                            <button class="secondary-btn" data-monitor-action="stop" onclick="stopAlertMonitor()">Stop</button>
+                        </div>
                     </div>
-                    <div style="margin-top: 0.75rem; color:#94a3b8; font-size: 0.9rem;">
-                        Tip: If something doesn’t load, restart the backend and hard refresh the browser (Ctrl+F5).
+                    <div class="glass-card ops-card">
+                        <div class="stat-label">Email Pipeline</div>
+                        <div class="ops-value" id="dashboardEmailState">-</div>
+                        <div class="ops-meta" id="dashboardEmailMeta">Checking recipient and delivery configuration.</div>
+                        <div class="mini-actions">
+                            <button class="secondary-btn" onclick="showTab('alerts')">Review settings</button>
+                        </div>
+                    </div>
+                    <div class="glass-card ops-card">
+                        <div class="stat-label">Recent Alerts</div>
+                        <div class="ops-value" id="dashboardAlertCount">0</div>
+                        <div class="ops-meta" id="dashboardAlertSummary">No recent alert events have been tracked yet.</div>
+                        <div class="mini-actions">
+                            <button class="secondary-btn" onclick="showTab('health')">Inspect health</button>
+                        </div>
+                    </div>
+                    <div class="glass-card ops-card">
+                        <div class="stat-label">Audit Activity</div>
+                        <div class="ops-value" id="dashboardAuditCount">0</div>
+                        <div class="ops-meta" id="dashboardAuditSummary">No admin activity has been loaded yet.</div>
+                        <div class="mini-actions">
+                            <button class="secondary-btn" onclick="showTab('audit')">Open audit logs</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="quick-grid">
+                    <button class="action-tile" onclick="showTab('users')">
+                        <strong>Manage users</strong>
+                        <span>Add accounts, search roles, and prune inactive access.</span>
+                    </button>
+                    <button class="action-tile" onclick="showTab('health')">
+                        <strong>Check backend health</strong>
+                        <span>Inspect MongoDB, file availability, CPU usage, and uptime.</span>
+                    </button>
+                    <button class="action-tile" onclick="showTab('config')">
+                        <strong>Tune thresholds</strong>
+                        <span>Adjust CPU, memory, and latency rules with live impact hints.</span>
+                    </button>
+                    <button class="action-tile" onclick="showTab('alerts')">
+                        <strong>Review alerting</strong>
+                        <span>Test email delivery, monitor automation, and inspect alert history.</span>
+                    </button>
+                </div>
+
+                <div class="panel-grid">
+                    <div class="glass-card chart-card">
+                        <div class="table-toolbar">
+                            <h3 style="margin:0;">Login Activity</h3>
+                            <div class="table-stat" id="loginTrendSummary">Loading history...</div>
+                        </div>
+                        <div id="loginTrendChart" class="chart-shell"></div>
+                    </div>
+                    <div class="glass-card chart-card">
+                        <div class="table-toolbar">
+                            <h3 style="margin:0;">Audit Action Mix</h3>
+                            <div class="table-stat" id="auditActionSummary">Loading actions...</div>
+                        </div>
+                        <div id="auditActionChart" class="chart-shell"></div>
+                    </div>
+                </div>
+
+                <div class="section-grid">
+                    <div class="glass-card">
+                        <div class="section-head">
+                            <h3 style="margin:0;">Live Activity Feed</h3>
+                            <button class="secondary-btn" onclick="refreshCurrentTab(true)">Sync feed</button>
+                        </div>
+                        <div id="activityFeed" class="activity-feed">
+                            <div class="empty-state">Activity will appear here after the first data refresh.</div>
+                        </div>
+                    </div>
+                    <div class="glass-card">
+                        <h3>Quick Overview</h3>
+                        <p style="color:#94a3b8; margin-bottom: 0.75rem;">
+                            The admin portal now behaves like a live operations console, so you can monitor health,
+                            review activity, and trigger controls without hopping between tabs.
+                        </p>
+                        <div class="config-preview-list">
+                            <div class="preview-item">
+                                <strong>Live monitoring</strong>
+                                <div class="subtle-text">Auto refresh keeps the admin view current while you work.</div>
+                            </div>
+                            <div class="preview-item">
+                                <strong>Operational control</strong>
+                                <div class="subtle-text">Start or stop the alert monitor directly from the dashboard.</div>
+                            </div>
+                            <div class="preview-item">
+                                <strong>Visual trends</strong>
+                                <div class="subtle-text">Charts surface login spikes and admin action patterns at a glance.</div>
+                            </div>
+                            <div class="preview-item">
+                                <strong>Safer feedback</strong>
+                                <div class="subtle-text">Actions return toast notifications instead of disruptive blocking alerts.</div>
+                            </div>
+                        </div>
+                        <div style="margin-top: 0.9rem; color:#94a3b8; font-size: 0.9rem;">
+                            Tip: If something does not load, refresh the current tab first, then hard refresh the browser if needed.
+                        </div>
                     </div>
                 </div>
             </div>
@@ -408,7 +1006,18 @@
                 </div>
 
                 <div class="glass-card">
-                    <h3>Existing Users</h3>
+                    <div class="table-toolbar">
+                        <h3 style="margin:0;">Existing Users</h3>
+                        <div class="filter-row">
+                            <input type="text" id="userSearch" class="interactive-input" placeholder="Search username">
+                            <select id="userRoleFilter" class="interactive-select">
+                                <option value="ALL">All roles</option>
+                                <option value="ADMIN">ADMIN</option>
+                                <option value="USER">USER</option>
+                            </select>
+                            <div class="table-stat" id="userSummary">Loading users...</div>
+                        </div>
+                    </div>
                     <div class="table-container" style="max-height: 500px; overflow-y: auto;">
                         <table style="width:100%; text-align:left; border-collapse: collapse;">
                             <thead>
@@ -431,65 +1040,121 @@
             <!-- System Health Tab -->
             <div id="tab-health" class="tab-content">
                 <div class="glass-card" style="margin-bottom:2rem;">
-                    <div style="display:flex; justify-content:space-between; align-items:center;">
-                        <h3>System Health Status</h3>
-                        <button class="btn-primary" onclick="loadSystemHealth()" style="padding:0.5rem 1rem;">
-                            Refresh</button>
+                    <div class="table-toolbar">
+                        <h3 style="margin:0;">System Health Status</h3>
+                        <div class="filter-row">
+                            <div class="pill" id="healthMonitorBanner">Loading monitor state...</div>
+                            <button class="btn-primary compact-btn" onclick="loadSystemHealth(true)">Refresh</button>
+                        </div>
                     </div>
                 </div>
 
-                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:2rem;">
-                    <div class="glass-card">
+                <div class="health-grid">
+                    <div class="glass-card health-card">
                         <h3>MongoDB</h3>
                         <div id="health-mongodb">Loading...</div>
                     </div>
-                    <div class="glass-card">
+                    <div class="glass-card health-card">
                         <h3>Data File</h3>
                         <div id="health-datafile">Loading...</div>
                     </div>
-                    <div class="glass-card">
+                    <div class="glass-card health-card">
                         <h3>Server Resources</h3>
                         <div id="health-server">Loading...</div>
                     </div>
-                    <div class="glass-card">
-                        <h3>Export Data</h3>
-                        <p style="color:#94a3b8; margin-bottom:1rem;">Export login history and system data</p>
-                        <button class="btn-primary" onclick="exportLogs()" style="width:100%;"> Export Login History
-                            (JSON)</button>
+                    <div class="glass-card health-card">
+                        <h3>Automation Controls</h3>
+                        <div id="health-automation" class="metric-stack">
+                            <div class="metric-item">
+                                <div class="metric-label">Monitor state</div>
+                                <div class="metric-value">Loading...</div>
+                            </div>
+                        </div>
+                        <div class="mini-actions" style="margin-top:1rem;">
+                            <button class="secondary-btn" data-monitor-action="start" onclick="startAlertMonitor()">Start monitor</button>
+                            <button class="secondary-btn" data-monitor-action="stop" onclick="stopAlertMonitor()">Stop monitor</button>
+                            <button class="secondary-btn" onclick="exportLogs()">Export logins</button>
+                        </div>
                     </div>
                 </div>
             </div>
 
             <!-- Configuration Tab -->
             <div id="tab-config" class="tab-content">
-                <div class="glass-card">
-                    <h3>Alert Thresholds</h3>
-                    <p style="color:#94a3b8; margin-bottom:1rem;">Configure system-wide alert thresholds</p>
+                <div class="config-grid">
+                    <div class="glass-card">
+                        <h3>Alert Thresholds</h3>
+                        <p style="color:#94a3b8; margin-bottom:1rem;">Tune how aggressively the platform reacts to abnormal behavior.</p>
 
-                    <div class="input-group">
-                        <label>CPU High Threshold (%)</label>
-                        <input type="number" id="conf-cpu" value="80">
+                        <div class="range-control">
+                            <div class="range-head">
+                                <label for="conf-cpu-range">CPU High Threshold (%)</label>
+                                <span class="range-badge" id="conf-cpu-label">80%</span>
+                            </div>
+                            <div class="range-row">
+                                <input type="range" id="conf-cpu-range" min="40" max="100" step="1" value="80">
+                                <input type="number" id="conf-cpu" min="40" max="100" step="1" value="80">
+                            </div>
+                            <div class="table-stat" id="conf-cpu-hint">Balanced: catches sustained CPU pressure without over-alerting.</div>
+                        </div>
+
+                        <div class="range-control">
+                            <div class="range-head">
+                                <label for="conf-mem-range">Memory Critical (GB)</label>
+                                <span class="range-badge" id="conf-mem-label">8 GB</span>
+                            </div>
+                            <div class="range-row">
+                                <input type="range" id="conf-mem-range" min="2" max="16" step="0.5" value="8">
+                                <input type="number" id="conf-mem" min="2" max="16" step="0.5" value="8">
+                            </div>
+                            <div class="table-stat" id="conf-mem-hint">Balanced: good for moderate workloads and anomaly review.</div>
+                        </div>
+
+                        <div class="range-control">
+                            <div class="range-head">
+                                <label for="conf-lat-range">Latency Warning (ms)</label>
+                                <span class="range-badge" id="conf-lat-label">1000 ms</span>
+                            </div>
+                            <div class="range-row">
+                                <input type="range" id="conf-lat-range" min="200" max="4000" step="50" value="1000">
+                                <input type="number" id="conf-lat" min="200" max="4000" step="50" value="1000">
+                            </div>
+                            <div class="table-stat" id="conf-lat-hint">Balanced: tolerates short bursts but flags slower responses.</div>
+                        </div>
+
+                        <div class="mini-actions">
+                            <button class="btn-primary compact-btn" onclick="saveConfig()">Save config</button>
+                            <button class="secondary-btn" onclick="loadConfig(true)">Reload from server</button>
+                        </div>
                     </div>
 
-                    <div class="input-group">
-                        <label>Memory Critical (GB)</label>
-                        <input type="number" id="conf-mem" value="8">
+                    <div class="glass-card">
+                        <h3>Impact Preview</h3>
+                        <div id="configPreviewList" class="config-preview-list">
+                            <div class="preview-item">Preview unavailable until configuration loads.</div>
+                        </div>
+                        <div id="configSummary" style="margin-top:1rem; color:#94a3b8;">
+                            Adjust the sliders to see how sensitive the alerting policy becomes.
+                        </div>
                     </div>
-
-                    <div class="input-group">
-                        <label>Latency Warning (ms)</label>
-                        <input type="number" id="conf-lat" value="1000">
-                    </div>
-
-                    <button class="btn-primary" onclick="saveConfig()" style="width:100%; margin-top:1rem;"> Save
-                        Config</button>
                 </div>
             </div>
 
             <!-- Login History Tab -->
             <div id="tab-logs" class="tab-content">
                 <div class="glass-card">
-                    <h3>Login History</h3>
+                    <div class="table-toolbar">
+                        <h3 style="margin:0;">Login History</h3>
+                        <div class="filter-row">
+                            <input id="loginSearch" type="text" class="interactive-input" placeholder="Search user or role">
+                            <select id="loginStatusFilter" class="interactive-select">
+                                <option value="ALL">All statuses</option>
+                                <option value="success">Success</option>
+                                <option value="failed">Failed</option>
+                            </select>
+                            <div class="table-stat" id="loginSummary">Loading logs...</div>
+                        </div>
+                    </div>
                     <div class="table-container" style="max-height: 600px; overflow-y: auto;">
                         <table style="width:100%; text-align:left; border-collapse: collapse;">
                             <thead>
@@ -513,18 +1178,26 @@
             <!-- Audit Logs Tab -->
             <div id="tab-audit" class="tab-content">
                 <div class="glass-card" style="margin-bottom: 1rem;">
-                    <div style="display:flex; justify-content:space-between; align-items:center; gap: 1rem; flex-wrap: wrap;">
+                    <div class="table-toolbar">
                         <h3 style="margin: 0;">Audit Logs</h3>
-                        <div style="display:flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
-                            <input id="auditFilter" type="text" placeholder="Filter (action/admin/ip)..."
-                                style="padding:0.6rem 0.8rem; border-radius:8px; border:1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.05); color: white; min-width: 220px;" />
-                            <button class="btn-primary" onclick="loadAuditLogs()" style="padding: 0.6rem 1rem; width: auto;"> Refresh</button>
-                            <button class="btn-primary" onclick="exportAuditLogs()" style="padding: 0.6rem 1rem; width: auto;"> Export JSON</button>
+                        <div class="filter-row">
+                            <input id="auditFilter" type="text" class="interactive-input" placeholder="Filter action, admin, IP, or details">
+                            <select id="auditStatusFilter" class="interactive-select">
+                                <option value="ALL">All results</option>
+                                <option value="success">Success</option>
+                                <option value="failed">Failed</option>
+                            </select>
+                            <select id="auditActionFilter" class="interactive-select">
+                                <option value="ALL">All actions</option>
+                            </select>
+                            <button class="btn-primary compact-btn" onclick="loadAuditLogs(true)">Refresh</button>
+                            <button class="secondary-btn" onclick="exportAuditLogs()">Export JSON</button>
                         </div>
                     </div>
                     <div style="color:#94a3b8; margin-top: 0.6rem;">
                         Records admin actions like user changes, config updates, exports, and email tests.
                     </div>
+                    <div class="table-stat" id="auditSummary" style="margin-top:0.6rem;">Loading audit logs...</div>
                 </div>
 
                 <div class="glass-card">
@@ -554,6 +1227,25 @@
             <div id="tab-alerts" class="tab-content">
                 <h2>Email Alert Settings</h2>
 
+                <div class="panel-grid">
+                    <div class="glass-card ops-card">
+                        <div class="stat-label">Alert Monitor</div>
+                        <div class="ops-value" id="monitorStatusText">Loading...</div>
+                        <div class="ops-meta" id="monitorMeta">Checking runtime monitor state.</div>
+                        <div class="pill" id="monitorAutostart">Autostart unknown</div>
+                        <div class="mini-actions">
+                            <button class="secondary-btn" data-monitor-action="start" onclick="startAlertMonitor()">Start monitor</button>
+                            <button class="secondary-btn" data-monitor-action="stop" onclick="stopAlertMonitor()">Stop monitor</button>
+                            <button class="secondary-btn" onclick="loadAlertSettings(true)">Refresh status</button>
+                        </div>
+                    </div>
+                    <div class="glass-card ops-card">
+                        <div class="stat-label">Recent Alert Volume</div>
+                        <div class="ops-value" id="alertHistoryCount">0</div>
+                        <div class="ops-meta" id="alertHistorySummary">No recent alert history has been loaded yet.</div>
+                    </div>
+                </div>
+
                 <!-- Email Configuration Card -->
                 <div class="glass-card" style="margin-bottom: 2rem;">
                     <h3 style="margin-top: 0;">Email Configuration</h3>
@@ -571,7 +1263,7 @@
                     <!-- Test Email Button -->
                     <button onclick="sendTestEmail()" id="testEmailBtn"
                         style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none; padding: 12px 24px; color: white; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: bold; width: 100%; transition: transform 0.2s;">
-                         Send Test Email
+                        Send Test Email
                     </button>
                     <div id="testEmailResult"
                         style="margin-top: 1rem; padding: 1rem; border-radius: 8px; display: none;"></div>
@@ -587,7 +1279,15 @@
 
                 <!-- Alert History -->
                 <div class="glass-card">
-                    <h3 style="margin-top: 0;">Alert History</h3>
+                    <div class="table-toolbar">
+                        <h3 style="margin-top: 0; margin-bottom: 0;">Alert History</h3>
+                        <div class="filter-row">
+                            <select id="alertMetricFilter" class="interactive-select">
+                                <option value="ALL">All metrics</option>
+                            </select>
+                            <div class="table-stat" id="alertFilterSummary">Loading alert history...</div>
+                        </div>
+                    </div>
                     <div style="overflow-x: auto;">
                         <table style="width: 100%; border-collapse: collapse;">
                             <thead style="background: rgba(255,255,255,0.05);">

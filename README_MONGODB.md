@@ -49,7 +49,7 @@ sudo systemctl enable mongod
 1. Go to https://www.mongodb.com/cloud/atlas
 2. Sign up for free account
 3. Create a free cluster
-4. Get connection string (looks like: `mongodb+srv://username:password@cluster.mongodb.net/`)
+4. Get connection string (looks like: `mongodb+srv://<db_username>:<db_password>@cluster.mongodb.net/`)
 
 ---
 
@@ -119,7 +119,7 @@ Edit `database/mongodb_connection.py`:
 connection_string = 'mongodb://localhost:27017/'
 
 # For MongoDB Atlas
-connection_string = 'mongodb+srv://username:password@cluster.mongodb.net/'
+connection_string = 'mongodb+srv://<db_username>:<db_password>@cluster.mongodb.net/'
 ```
 
 ---
@@ -267,13 +267,13 @@ pip install pymongo
 
 Example:
 ```
-mongodb+srv://admin:yourpassword@cluster0.xxxxx.mongodb.net/aiops_db?retryWrites=true&w=majority
+mongodb+srv://<db_username>:<db_password>@cluster0.xxxxx.mongodb.net/aiops_db?retryWrites=true&w=majority
 ```
 
 ### Step 6: Update Project
 Update `database/mongodb_connection.py`:
 ```python
-connection_string = 'mongodb+srv://admin:yourpassword@cluster0.xxxxx.mongodb.net/'
+connection_string = 'mongodb+srv://<db_username>:<db_password>@cluster0.xxxxx.mongodb.net/'
 ```
 
 ---

@@ -1411,11 +1411,11 @@ def analyze_anomaly():
         return jsonify({"success": False, "error": str(e)}), 500
 
 
-if __name__ == '__main__':
-    print("ðŸš€ Starting AIOps Backend API Server...")
-    print(f"ðŸ“Š Data file: {DATA_FILE}")
-    print(f"ðŸ“ˆ Records loaded: {len(df)}")
-    print(f"ðŸ” MongoDB login tracking: {'Enabled' if login_tracker.db is not None else 'Disabled'}")
+def run_server():
+    print("[START] Starting AIOps Backend API Server...")
+    print(f"[DATA] Data file: {DATA_FILE}")
+    print(f"[DATA] Records loaded: {len(df)}")
+    print(f"[INFO] MongoDB login tracking: {'Enabled' if login_tracker.db is not None else 'Disabled'}")
     
     # Initialize and start alert monitoring
     try:
@@ -1425,14 +1425,16 @@ if __name__ == '__main__':
         alert_monitor = AlertMonitor(DATA_FILE, CONFIG_FILE)
         if ALERT_MONITOR_AUTOSTART:
             alert_monitor.start()
-            print(f"ðŸ“§ Email alerting: {'Enabled' if email_service.enabled else 'Disabled (No API key)'}")
+            print(f"[INFO] Email alerting: {'Enabled' if email_service.enabled else 'Disabled (No API key)'}")
         else:
-            print("â„¹ï¸  Alert monitor autostart disabled (set ALERT_MONITOR_AUTOSTART=1 to enable).")
-            print("â„¹ï¸  Use POST /api/admin/alert-monitor/start to start it explicitly.")
+            print("[INFO] Alert monitor autostart disabled (set ALERT_MONITOR_AUTOSTART=1 to enable).")
+            print("[INFO] Use POST /api/admin/alert-monitor/start to start it explicitly.")
     except Exception as e:
-        print(f"âš ï¸  Alert monitor failed to start: {e}")
+        print(f"[WARN] Alert monitor failed to start: {e}")
         alert_monitor = None
     
     app.run(debug=True, host='0.0.0.0', port=5000, use_reloader=False)
 
 
+if __name__ == '__main__':
+    run_server()

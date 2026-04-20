@@ -94,7 +94,7 @@ AIOPS project/
 1. Get connection string from Atlas dashboard
 2. Update `database/mongodb_connection.py`:
 ```python
-connection_string = 'mongodb+srv://username:password@cluster.mongodb.net/'
+connection_string = 'mongodb+srv://<db_username>:<db_password>@cluster.mongodb.net/'
 ```
 
 ---

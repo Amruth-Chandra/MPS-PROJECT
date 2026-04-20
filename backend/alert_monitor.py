@@ -21,20 +21,20 @@ class AlertMonitor:
     def start(self):
         """Start background monitoring thread"""
         if self.running:
-            print("⚠️  Alert monitor already running")
+            print("[WARN] Alert monitor already running")
             return
         
         self.running = True
         self.thread = threading.Thread(target=self._monitor_loop, daemon=True)
         self.thread.start()
-        print("✅ Alert monitor started")
+        print("[OK] Alert monitor started")
     
     def stop(self):
         """Stop background monitoring"""
         self.running = False
         if self.thread:
             self.thread.join(timeout=5)
-        print("🛑 Alert monitor stopped")
+        print("[OK] Alert monitor stopped")
     
     def _monitor_loop(self):
         """Main monitoring loop - runs every 30 seconds"""
@@ -42,7 +42,7 @@ class AlertMonitor:
             try:
                 self._check_metrics()
             except Exception as e:
-                print(f"❌ Error in alert monitor: {e}")
+                print(f"[ERROR] Error in alert monitor: {e}")
             
             # Wait 30 seconds before next check
             time.sleep(30)
