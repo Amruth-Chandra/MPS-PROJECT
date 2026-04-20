@@ -1166,7 +1166,7 @@ def test_email():
         if auth_error:
             return auth_error
 
-        from email_service import email_service
+        from backend.email_service import email_service
         
         if not email_service.enabled:
             return jsonify({
@@ -1238,7 +1238,7 @@ def get_alert_config():
         if auth_error:
             return auth_error
 
-        from email_service import email_service
+        from backend.email_service import email_service
         
         return jsonify({
             "success": True,
@@ -1276,7 +1276,7 @@ def start_alert_monitor():
         if auth_error:
             return auth_error
 
-        from alert_monitor import AlertMonitor
+        from backend.alert_monitor import AlertMonitor
 
         if alert_monitor is None:
             alert_monitor = AlertMonitor(DATA_FILE, CONFIG_FILE)
@@ -1419,8 +1419,8 @@ def run_server():
     
     # Initialize and start alert monitoring
     try:
-        from alert_monitor import AlertMonitor
-        from email_service import email_service
+        from backend.alert_monitor import AlertMonitor
+        from backend.email_service import email_service
         
         alert_monitor = AlertMonitor(DATA_FILE, CONFIG_FILE)
         if ALERT_MONITOR_AUTOSTART:

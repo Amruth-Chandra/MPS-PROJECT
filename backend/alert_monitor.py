@@ -6,7 +6,7 @@ import threading
 import time
 import pandas as pd
 from datetime import datetime, timedelta
-from email_service import email_service
+from backend.email_service import email_service
 
 class AlertMonitor:
     def __init__(self, data_file, config_file):
